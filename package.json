@@ -23,7 +23,9 @@
     "watch-web:esbuild": "node esbuild.ts --watch",
     "watch-web:tsc": "tsc --noEmit --watch --project tsconfig.json",
     "package": "npm run check-types && npm run lint && node esbuild.ts --production",
-    "create-package": "npx @vscode/vsce package",
+    "create-package": "vsce package",
+    "publish:preview": "release-it --dry-run --changelog --no-github",
+    "publish": "release-it --no-ci",
     "check-types": "tsc --noEmit",
     "lint": "oxlint",
     "fmt": "oxfmt",
@@ -32,12 +34,14 @@
   },
   "devDependencies": {
     "@esbuild-plugins/node-globals-polyfill": "^0.2.3",
+    "@release-it/conventional-changelog": "^12.0.2",
     "@types/assert": "^1.5.11",
     "@types/mocha": "^10.0.10",
     "@types/node": "^26.6.12",
     "@types/postcss-less": "^4.0.7",
     "@types/vscode": "^1.150.0",
     "@vscode/test-web": "^0.0.81",
+    "@vscode/vsce": "^4.1.1",
     "assert": "^2.1.0",
     "css-declaration-sorter": "^7.4.0",
     "esbuild": "^0.28.2",
@@ -49,6 +53,7 @@
     "postcss": "^8.5.35",
     "postcss-less": "^8.1.0",
     "postcss-scss": "^4.0.9",
+    "release-it": "^21.2.0",
     "typescript": "^7.0.2"
   },
   "contributes": {
@@ -158,6 +163,7 @@
   },
   "allowScripts": {
     "@playwright/browser-chromium@1.62.1": true,
+    "@vscode/vsce-sign@2.1.1": false,
     "esbuild@0.28.2": true,
     "fsevents@2.3.2": true
   }

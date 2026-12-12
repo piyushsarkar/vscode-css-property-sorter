@@ -16,6 +16,7 @@ Thank you for your interest in contributing to **Sort CSS** (`vscode-css-propert
   - [Linting & Formatting](#linting--formatting)
   - [Testing](#testing)
   - [Packaging](#packaging)
+- [Releasing the extension](#releasing-the-extension)
 - [Project Architecture](#project-architecture)
 - [Pull Request Guidelines](#pull-request-guidelines)
 
@@ -25,7 +26,7 @@ Thank you for your interest in contributing to **Sort CSS** (`vscode-css-propert
 
 Before starting, ensure you have the following installed on your machine:
 
-- **Node.js** (LTS recommended)
+- **Node.js** (latest LTS, version 26 or newer)
 - **npm**
 - **Visual Studio Code**
 
@@ -122,6 +123,40 @@ This project uses [oxlint](https://oxc.rs/) for linting and [oxfmt](https://oxc.
   ```bash
   npm run create-package
   ```
+
+---
+
+## Releasing the extension
+
+Start from a clean, up-to-date `main` checkout with the latest Node.js LTS and dependencies installed
+with `npm ci`. You need permission to push the release commit and tag and create a GitHub release.
+
+1. Run `npm run publish:preview`. Review the proposed version and changelog for commits since
+   the last tag. This dry run leaves the working tree, tags, and remote unchanged.
+2. Run `npm run publish` when ready. Keep `run` in the command because `npm publish` targets
+   the npm registry. Review the changes and confirm each step in the terminal.
+   The release commit updates `package.json`, `package-lock.json`, and `CHANGELOG.md`.
+   Separate prompts cover tagging, pushing, and creating the GitHub release.
+3. With a local `GITHUB_TOKEN` authorized to create releases, the final confirmation publishes
+   the GitHub release. Without one, release-it opens a prefilled GitHub form for you to review
+   and publish. The extension is never published to npm.
+
+Use Conventional Commits for user-facing changes. `feat:` suggests a minor bump, `fix:`,
+`perf:`, `revert:`, and `chore:` suggest a patch, and breaking changes suggest a major bump.
+To override the recommendation, use the same argument for both commands, for example
+`npm run publish:preview -- minor` and `npm run publish -- minor`.
+
+### Marketplace publishing
+
+Before the first release, configure [Trusted Publishing](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#secure-automated-publishing-to-visual-studio-marketplace)
+under the `piyushsarkar` Marketplace publisher. Set the repository owner to `piyushsarkar`,
+repository to `vscode-css-property-sorter`, and workflow to `publish.yml`. Leave the environment blank.
+
+Publishing a stable GitHub release starts the Marketplace deployment. The workflow checks
+that the tag matches `v<package.json version>`, then uses `vsce` to build and publish the
+tagged commit with OIDC. The separate `checks.yml` workflow runs the tests. Publishing
+doesn't wait for those checks, so review their results before releasing.
+Pushes to `main`, tag pushes, drafts, and prereleases skip deployment.
 
 ---
 
