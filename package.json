@@ -142,7 +142,7 @@
               "font-size"
             ]
           },
-          "markdownDescription": "Manual CSS sorting order "
+          "markdownDescription": "List property names to place first, in order. For example, `[\"all\"]` keeps `all` first. The selected strategy sorts the remaining properties. With `manual`, they keep their original order."
         }
       }
     }

@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { getPostcssSyntax, sorter, type SortOrder } from "../../sorter";
+import { getPostcssSyntax, getSortOrders, sorter, type SortOrder } from "../../sorter";
 
 const declarationOrder = (css: string) =>
   [...css.matchAll(/^\s*([\w-]+)\s*:/gm)].map((match) => match[1]);
@@ -21,6 +21,67 @@ suite("Sorter Test Suite", () => {
       assert.strictEqual(getPostcssSyntax("html"), undefined);
       assert.strictEqual(getPostcssSyntax(undefined), undefined);
     });
+  });
+
+  suite("manualOrder", () => {
+    test("pins all before the Frakto order on every save (issue 10)", async () => {
+      const orders = getSortOrders("frakto", ["all"]);
+      const input = "a { color: red; all: unset; display: flex; position: relative; }";
+      const expected = "a { all: unset; position: relative; display: flex; color: red; }";
+      assert.strictEqual((await sorter(input, orders, "css")).output, expected);
+      assert.strictEqual((await sorter(expected, orders, "css")).output, expected);
+    });
+
+    for (const strategy of ["alphabetical", "concentric-css", "smacss", "frakto"] as const) {
+      test(`keeps unlisted properties in ${strategy} order`, async () => {
+        const input = "a { color: red; position: relative; display: flex; width: 1px; }";
+        const remaining = await sorter("a { position: relative; display: flex; }", strategy, "css");
+        const orders = getSortOrders(strategy, ["width", "color"]);
+        const { output } = await sorter(input, orders, "css");
+        assert.strictEqual(
+          output,
+          remaining.output.replace("a { ", "a { width: 1px; color: red; "),
+        );
+        assert.strictEqual(
+          (await sorter(input, getSortOrders(strategy, []), "css")).output,
+          (await sorter(input, strategy, "css")).output,
+        );
+      });
+    }
+
+    test("manual keeps unlisted and repeated declarations in source order", async () => {
+      const orders = getSortOrders("manual", ["display", "color"]);
+      const input = "a { width: 1px; display: block; height: 2px; color: red; display: flex; }";
+      assert.strictEqual(
+        (await sorter(input, orders, "css")).output,
+        "a { display: block; display: flex; color: red; width: 1px; height: 2px; }",
+      );
+    });
+
+    test("pins a custom property without splitting the rest of the strategy", async () => {
+      const orders = getSortOrders("frakto", ["--theme"]);
+      const input = "a { color: red; --theme: red; display: flex; }";
+      assert.strictEqual(
+        (await sorter(input, orders, "css")).output,
+        "a { --theme: red; display: flex; color: red; }",
+      );
+    });
+
+    test("keeps a pinned Sass reference after its assignment", async () => {
+      const input = "a { $reset: unset; all: $reset; color: red; }";
+      const orders = getSortOrders("frakto", ["all"]);
+      assert.strictEqual((await sorter(input, orders, "scss")).output, input);
+    });
+
+    for (const language of ["scss", "less"]) {
+      test(`keeps a closing brace outside a line comment when pinning in ${language}`, async () => {
+        const input = "a { color: red; // color\n all: unset; }";
+        const { output } = await sorter(input, getSortOrders("frakto", ["all"]), language);
+        assert.ok(output.indexOf("all: unset") < output.indexOf("color: red"));
+        assert.ok(output.includes("// color\n"));
+        assert.doesNotThrow(() => getPostcssSyntax(language)!.parse(output));
+      });
+    }
   });
 
   suite("sorter", () => {

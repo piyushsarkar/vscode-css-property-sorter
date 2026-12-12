@@ -166,6 +166,19 @@ suite("Actions Test Suite", () => {
       assert.strictEqual(editor.document.getText(), content);
     });
 
+    test("pins all with Frakto for both the command and sort on save", async () => {
+      await setConfig("sortingStrategy", "frakto");
+      await setConfig("manualOrder", ["all"]);
+      await setConfig("sortOnSave", true);
+      const editor = await openEditor("css", "a { color: red; all: unset; display: grid; }");
+      const expected = "a { all: unset; display: grid; color: red; }";
+      const edits = await runSortOnSave(editor.document);
+      assert.strictEqual(edits?.[0].newText, expected);
+      await sortCss(editor);
+      assert.strictEqual(editor.document.getText(), expected);
+      assert.deepStrictEqual(await runSortOnSave(editor.document), []);
+    });
+
     test("uses the manual order when the strategy is manual", async () => {
       await setConfig("sortingStrategy", "manual");
       await setConfig("manualOrder", ["color", "background"]);
