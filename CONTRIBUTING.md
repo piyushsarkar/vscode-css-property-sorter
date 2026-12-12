@@ -131,20 +131,24 @@ This project uses [oxlint](https://oxc.rs/) for linting and [oxfmt](https://oxc.
 Start from a clean, up-to-date `main` checkout with the latest Node.js LTS and dependencies installed
 with `npm ci`. You need permission to push the release commit and tag and create a GitHub release.
 
-1. Run `npm run publish:preview`. Review the proposed version and changelog for commits since
-   the last tag. This dry run leaves the working tree, tags, and remote unchanged.
-2. Run `npm run publish` when ready. Keep `run` in the command because `npm publish` targets
-   the npm registry. Review the changes and confirm each step in the terminal.
-   The release commit updates `package.json`, `package-lock.json`, and `CHANGELOG.md`.
-   Separate prompts cover tagging, pushing, and creating the GitHub release.
+1. Optionally run `npm run changelog` to generate `CHANGELOG.local`. Keep the first line
+   (the commit ID) and edit the notes below it. Use `###` for section headings. The draft
+   is ignored by Git. If you make more commits, move the old draft aside and regenerate it.
+2. Run `npm run publish`. The release uses your draft if present, otherwise it generates
+   notes from commits since the last tag. Review the terminal prompts for the commit, tag,
+   push, and GitHub release. Use `npm run publish:preview` for a read-only preview of the
+   automatic notes. Keep `run` in the command because `npm publish` targets the npm registry.
 3. With a local `GITHUB_TOKEN` authorized to create releases, the final confirmation publishes
    the GitHub release. Without one, release-it opens a prefilled GitHub form for you to review
-   and publish. The extension is never published to npm.
+   and publish. Once the release is created or the form opens, the draft is removed.
+   The reviewed notes remain in the committed `CHANGELOG.md`.
 
-Use Conventional Commits for user-facing changes. `feat:` suggests a minor bump, `fix:`,
-`perf:`, `revert:`, and `chore:` suggest a patch, and breaking changes suggest a major bump.
-To override the recommendation, use the same argument for both commands, for example
-`npm run publish:preview -- minor` and `npm run publish -- minor`.
+Use `feat:` for a minor bump and `fix:`, `perf:`, or `revert:` for a patch.
+Mark breaking changes with `!` (for example, `feat!:`) or a `BREAKING CHANGE:` footer
+for a major bump. Routine chores, CI, tests, docs, and refactors are omitted.
+
+If no commits qualify, the automatic preview may show `vnull`. Add a summary to the draft
+to release a patch, or choose a different bump with `npm run publish -- minor`.
 
 ### Marketplace publishing
 
