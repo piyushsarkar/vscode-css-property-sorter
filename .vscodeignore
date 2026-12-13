@@ -1,7 +1,7 @@
 .vscode/**
 .github/**
 .release-it.json
-CHANGELOG.local
+*.local
 .vscode-test-web/**
 src/**
 out/**

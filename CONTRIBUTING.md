@@ -128,39 +128,17 @@ This project uses [oxlint](https://oxc.rs/) for linting and [oxfmt](https://oxc.
 
 ## Releasing the extension
 
-Start from a clean, up-to-date `main` checkout with the latest Node.js LTS and dependencies installed
-with `npm ci`. You need permission to push the release commit and tag and create a GitHub release.
-
-1. Optionally run `npm run changelog` to generate `CHANGELOG.local`. Keep the first line
-   (the commit ID) and edit the notes below it. Use `###` for section headings. The draft
-   is ignored by Git. If you make more commits, move the old draft aside and regenerate it.
-2. Run `npm run publish`. The release uses your draft if present, otherwise it generates
-   notes from commits since the last tag. Review the terminal prompts for the commit, tag,
-   push, and GitHub release. Use `npm run publish:preview` for a read-only preview of the
-   automatic notes. Keep `run` in the command because `npm publish` targets the npm registry.
-3. With a local `GITHUB_TOKEN` authorized to create releases, the final confirmation publishes
-   the GitHub release. Without one, release-it opens a prefilled GitHub form for you to review
-   and publish. Once the release is created or the form opens, the draft is removed.
-   The reviewed notes remain in the committed `CHANGELOG.md`.
-
-Use `feat:` for a minor bump and `fix:`, `perf:`, or `revert:` for a patch.
-Mark breaking changes with `!` (for example, `feat!:`) or a `BREAKING CHANGE:` footer
-for a major bump. Routine chores, CI, tests, docs, and refactors are omitted.
-
-If no commits qualify, the automatic preview may show `vnull`. Add a summary to the draft
-to release a patch, or choose a different bump with `npm run publish -- minor`.
+1. Add user-facing changes under `## [Unreleased]` in `CHANGELOG.md`. Use `###` for subsections.
+2. On `main`, run `npm run release:preview -- minor` to review the version and notes.
+   Replace `minor` with `patch` or `major` as needed. The preview defaults to `patch`.
+3. Commit your changes. From a clean, up-to-date `main` checkout, run `npm ci`.
+4. Run `npm run release -- minor` with the same bump, or `npm run release` to choose
+   interactively. Review the commit, tag, push, and GitHub release prompts.
 
 ### Marketplace publishing
 
-Before the first release, configure [Trusted Publishing](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#secure-automated-publishing-to-visual-studio-marketplace)
-under the `piyushsarkar` Marketplace publisher. Set the repository owner to `piyushsarkar`,
-repository to `vscode-css-property-sorter`, and workflow to `publish.yml`. Leave the environment blank.
-
-Publishing a stable GitHub release starts the Marketplace deployment. The workflow checks
-that the tag matches `v<package.json version>`, then uses `vsce` to build and publish the
-tagged commit with OIDC. The separate `checks.yml` workflow runs the tests. Publishing
-doesn't wait for those checks, so review their results before releasing.
-Pushes to `main`, tag pushes, drafts, and prereleases skip deployment.
+Run `npm run release` to create a version tag and publish a stable GitHub release.
+Publishing the release triggers `publish.yml` to deploy the extension to the VS Code Marketplace.
 
 ---
 

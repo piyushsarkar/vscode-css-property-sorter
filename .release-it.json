@@ -8,33 +8,19 @@
   },
   "github": {
     "release": true,
-    "releaseName": "v${version}",
-    "releaseNotes": "awk '/^##? / { if (active) exit; active = index($0, \"[${version}]\"); next } active && (NF || started) { print; started=1 } END { if (!started) exit 1 }' CHANGELOG.md"
+    "releaseName": "v${version}"
   },
   "npm": {
     "publish": false
   },
   "hooks": {
-    "before:bump": "if [ -f CHANGELOG.local ]; then test \"$(head -1 CHANGELOG.local)\" = \"<!-- $(git rev-parse HEAD) -->\" && tail -n +2 CHANGELOG.local | grep -q '[^[:space:]]' || { echo 'CHANGELOG.local is empty or outdated. Add notes or regenerate it.'; exit 1; }; fi",
-    "before:git:beforeRelease": [
-      "if [ -f CHANGELOG.local ]; then { head -3 CHANGELOG.md && tail -n +2 CHANGELOG.local && printf '\\n' && git show HEAD:CHANGELOG.md | tail -n +2; } > CHANGELOG.md.tmp && mv CHANGELOG.md.tmp CHANGELOG.md; fi",
-      "oxfmt --write CHANGELOG.md"
-    ],
-    "after:github:release": "rm -f CHANGELOG.local"
+    "before:git:beforeRelease": "oxfmt --write CHANGELOG.md"
   },
   "plugins": {
-    "@release-it/conventional-changelog": {
-      "preset": {
-        "name": "conventionalcommits",
-        "types": [
-          { "type": "feat", "section": "Features" },
-          { "type": "fix", "section": "Bug Fixes" },
-          { "type": "perf", "section": "Performance Improvements" },
-          { "type": "revert", "section": "Reverts" }
-        ]
-      },
-      "header": "# Change Log",
-      "infile": "CHANGELOG.md"
+    "@release-it/keep-a-changelog": {
+      "filename": "CHANGELOG.md",
+      "addUnreleased": false,
+      "addVersionUrl": true
     }
   }
 }
