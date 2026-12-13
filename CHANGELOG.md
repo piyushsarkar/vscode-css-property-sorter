@@ -1,6 +1,6 @@
 # Change Log
 
-## [Unreleased]
+## [0.3.0] - 2026-12-13
 
 - `sortcss.manualOrder` now pins properties first with any sorting strategy. Clear the list with `[]` to use the strategy alone. [Issue 10](https://github.com/piyushsarkar/vscode-css-property-sorter/issues/10)
 
@@ -46,3 +46,6 @@
 ## 0.0.1 (2023-06-04)
 
 - Initial release
+
+[Unreleased]: https://github.com/piyushsarkar/vscode-css-property-sorter/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/piyushsarkar/vscode-css-property-sorter/compare/v0.2.2...v0.3.0
