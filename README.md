@@ -57,3 +57,4 @@ With `"sortcss.sortingStrategy": "manual"`, unlisted properties keep their origi
 - HTML (.html) - CSS within `<style>` tags
 - Vue (.vue) - CSS within `<style>` tags
 - Svelte (.svelte) - CSS within `<style>` tags
+- Astro (.astro) - CSS within `<style>` tags
