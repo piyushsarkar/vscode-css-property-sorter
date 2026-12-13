@@ -30,42 +30,24 @@ This extension contributes the following settings:
 - `sortcss.sortOnSave`: Enable or disable sorting on save (default: `false`).
 - `sortcss.sortingStrategy`: Choose sorting strategy from `concentric-css`, `alphabetical`, `smacss`, `frakto` or `manual` (default: `concentric-css`).
 - `sortcss.ignoredFiles`: Ignore files or path. Example: `[ 'sample.css', 'src' ]`
-- `sortcss.manualOrder`: Manual CSS sorting order. (set sortcss.sortingStrategy to `manual` to use this setting)
+- `sortcss.manualOrder`: List property names to place first, in order, with any sorting strategy.
 
 ### Manual Ordering
 
-Manual ordering lets you define exactly which CSS properties come first and in what sequence.
-
-**1. Set the sorting strategy to `manual` in your VS Code settings (`settings.json`):**
+Add these settings to `settings.json` to keep `all: unset` first and sort the remaining properties with Frakto.
 
 ```json
 {
-  "sortcss.sortingStrategy": "manual"
+  "sortcss.sortingStrategy": "frakto",
+  "sortcss.manualOrder": ["all"]
 }
 ```
 
-**2. Define your preferred property order using `sortcss.manualOrder`:**
+Use exact property names without values. For example, `["all", "position"]` puts `all` first and `position` second when both are present.
 
-```json
-{
-  "sortcss.sortingStrategy": "manual",
-  "sortcss.manualOrder": [
-    "position",
-    "top",
-    "right",
-    "bottom",
-    "left",
-    "display",
-    "width",
-    "height",
-    "background",
-    "color",
-    "font-size"
-  ]
-}
-```
+With `"sortcss.sortingStrategy": "manual"`, unlisted properties keep their original order after the listed ones.
 
-Properties listed in `sortcss.manualOrder` are sorted in the order they appear in the array. Any CSS properties **not** included in the list are appended after the explicitly ordered ones.
+> Your list stays active when you switch strategies. Set `sortcss.manualOrder` to `[]` to clear it.
 
 ## Supported File Types
 

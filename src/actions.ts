@@ -2,21 +2,17 @@ import type { Selection, TextDocument, TextDocumentWillSaveEvent, TextEditor } f
 import { Range, TextEdit, window } from "vscode";
 import { findStyleTagRanges, getStyleLangFromSelection } from "./utils";
 import { getConfig, setConfig, supportedNonCssFiles, supportedLanguages } from "./config";
-import { sorter, type SortOrder } from "./sorter";
+import { getSortOrders, sorter, type SortingStrategy } from "./sorter";
 
 const getSortEdit = async (currentFile: TextDocument, textSelection?: Selection) => {
   /* check for ignored files and return if found */
   const ignoredFiles: string[] = getConfig("ignoredFiles") || [];
   if (ignoredFiles.some((val) => currentFile.uri.path.includes(val))) return;
 
-  const manualOrder: string[] = getConfig("manualOrder") || [];
-  const manualOrderCompareFunction = (a: string, b: string) =>
-    (manualOrder.indexOf(a) - manualOrder.indexOf(b)) as -1 | 0 | 1;
-
-  const order =
-    getConfig("sortingStrategy") === "manual"
-      ? manualOrderCompareFunction
-      : getConfig<SortOrder>("sortingStrategy");
+  const order = getSortOrders(
+    getConfig<SortingStrategy>("sortingStrategy"),
+    getConfig("manualOrder"),
+  );
   const isFullDocument = !textSelection || textSelection.isEmpty;
   const isNonCssFile = supportedNonCssFiles.has(currentFile.languageId);
 
